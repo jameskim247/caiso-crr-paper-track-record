@@ -30,7 +30,8 @@ def rows(root, key):
     path = root / 'data' / sub / (key+'.csv')
     with path.open(encoding='utf-8', newline='') as f:
         reader = csv.DictReader(f)
-        require(reader.fieldnames == HEADERS[key].split(','), f'{key} header')
+        fields=HEADERS[key].split(',')
+        require(reader.fieldnames in (fields, fields[:-1]+['status','proof_id']), f'{key} header')
         for n, row in enumerate(reader, 2):
             require(None not in row and None not in row.values(), f'{key} row {n} width')
             proof = row.pop('proof_id')
@@ -80,6 +81,52 @@ def check_period(a, r):
             require(abs(float(r['sharpe'])-ratio) <= 0.00050001, 'Wrong Sharpe '+label)
 
 
+AUTUMN = ('2026-10','2026-11')
+ESTIMATE_HASHES = {'2026-10': '9049c286275d58fd2e0ad1ef6316ec631f6ee988f936635ce39154a2dd152c1e', '2026-11': '8d36fea882e8285a6d5a08c599e7cb88483f60a6eeeeeae1dcd68fd0a860f6fa'}
+
+def pending_months(root):
+    with (root/'data/core/provisional.csv').open() as stream:
+        rows = list(csv.DictReader(stream))
+    if [x['delivery_month'] for x in rows] != list(AUTUMN):
+        raise ValueError('Invalid reconciliation periods')
+    return tuple(x['delivery_month'] for x in rows if x['status']=='PROVISIONAL')
+
+def confirmed(ledger, pending):
+    import hashlib
+    if tuple(pending) not in (AUTUMN, AUTUMN[1:], ()):
+        raise ValueError('Unexpected provisional sequence')
+    for key in AUTUMN:
+        daily = {str(d):v for d,v in ledger.items() if str(d)[:7]==key}
+        if len(daily)!=(31 if key=='2026-10' else 30):
+            raise ValueError('Missing autumn days')
+        if key in pending and hashlib.sha256(json.dumps(daily,sort_keys=True).encode()).hexdigest()!=ESTIMATE_HASHES[key]:
+            raise ValueError('Provisional daily values changed')
+    return {d:v for d,v in ledger.items() if str(d)[:7] not in pending}
+
+def label_csv(raw, pending):
+    import io,hashlib
+    reader=csv.DictReader(io.StringIO(raw.decode()))
+    out=io.StringIO()
+    fields=[k for k in reader.fieldnames if k not in ('status','proof_id')]
+    w=csv.writer(out,lineterminator='\n')
+    w.writerow(fields+['status','proof_id'])
+    for row in reader:
+        record={k:row[k] for k in fields}
+        start=row.get('date',row.get('period_start',row.get('year','')+'-01'))[:7]
+        end=row.get('date',row.get('period_end',row.get('year','')+'-12'))[:7]
+        status='SIMULATED'
+        if any(start<=m<=end for m in pending):
+            status='PROVISIONAL' if start==end else 'INCLUDES_PROVISIONAL'
+        elif start==end and start in AUTUMN:
+            status='RECONCILED'
+        record['status']=status
+        proof=hashlib.sha256(json.dumps(record,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+        w.writerow([*record.values(),proof])
+    return out.getvalue().encode()
+
+def pending_label(pending):
+    return ('PROVISIONAL  /  '+('Oct and Nov 2026' if len(pending)==2 else 'Nov 2026')+' included in results') if pending else ''
+
 def autumn_report(ledger, prefix=''):
     """Only complete ledger months can replace the dated estimates. Integer microdollars."""
     import calendar
@@ -103,17 +150,20 @@ def autumn_report(ledger, prefix=''):
         lines.append(','.join([str(key)[:7], status, '2026-12-15'] + [fmt(x) if x is not None else '' for x in amounts]))
         table.append('| ' + ' | '.join([key.strftime('%B %Y'), '**'+status+'**'] + [money(x) if x is not None else '—' for x in amounts]) + ' |')
     title = 'Provisional estimates' if pending else 'Reconciled estimates'
-    note = ('These hypothetical estimates can change. Provisional months are excluded from the ledger, totals, Sharpe and drawdown. ' if pending else 'Both months are included in the ledger and performance figures. ')
+    note = ('These hypothetical estimates can change. The ledger, total P&L, Sharpe and drawdown include provisional months. ' if pending else 'Both months are included in the ledger and performance figures. ')
     note += 'Reconciled P&L is a simulation using published inputs. No live trades occurred.'
     text = '## ' + title + ' · October–November 2026\n\n' + '\n'.join(table)
     text += '\n\n' + note + '\n\nThe December 15 estimates used proxy deductions. Reconciliation applies the monthly market-wide deduction calculated from published CAISO payments. Individual accounts may differ. [Monthly reconciliation CSV](' + prefix + 'data/core/provisional.csv)'
     return ('\n'.join(lines)+'\n').encode(), text
 
 
-def annotate(root):
+def annotate(root,pending):
     ledger = {date.fromisoformat(r['date']):units(r['pnl']) for r in rows(root,'daily')}
+    settled=confirmed(ledger,pending)
+    for f in (root/'data').rglob('*.csv'):
+        if f.name!='provisional.csv':f.write_bytes(label_csv(f.read_bytes(),pending))
     for name, prefix in [('README.md',''), ('data/docs/caiso-crr-investor-overview.md','../../')]:
-        data, notice = autumn_report(ledger, prefix)
+        data, notice = autumn_report(settled, prefix)
         page = root/name
         before, marker, after = page.read_text(encoding='utf8').partition('**Net ')
         require(marker and '## Provisional estimates' not in before and '## Reconciled estimates' not in before, 'Expected fresh report')
@@ -159,7 +209,10 @@ def check(root, start, end):
                 and units(r['max_pnl_drawdown']) == drawdown(g), f'Annual risk {day.year}')
     expected = {'README.md'} | {p.relative_to(root).as_posix() for p in (root/'data').rglob('*') if p.is_file()}
     for name, prefix in [('README.md',''), ('data/docs/caiso-crr-investor-overview.md','../../')]:
-        data, notice = autumn_report(dict(a), prefix)
+        pending=pending_months(root)
+        data, notice = autumn_report(confirmed(dict(a),pending), prefix)
+        for f in (root/'data').rglob('*.csv'):
+            if f.name!='provisional.csv':require(label_csv(f.read_bytes(),pending)==f.read_bytes(),'Status or hash mismatch')
         require((root/'data/core/provisional.csv').read_bytes()==data and notice in (root/name).read_text(encoding='utf8'), 'Reconciliation mismatch')
     seen = set()
     for line in (root/'proof/records.sha256').read_text(encoding='utf-8').splitlines():
@@ -177,7 +230,7 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('checkout', type=Path, nargs='?', default=Path(__file__).resolve().parents[1])
     cli.add_argument('--start', type=date.fromisoformat, default=date(2023, 1, 1))
-    cli.add_argument('--end', type=date.fromisoformat, default=date(2026, 9, 30))
+    cli.add_argument('--end', type=date.fromisoformat, default=date(2026, 11, 30))
     opts = cli.parse_args()
     try:
         check(opts.checkout, opts.start, opts.end)
