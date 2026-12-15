@@ -4,6 +4,17 @@ January 2023 through September 2026  /  Historical simulation in USD
 
 [Investor brief](currentiq-caiso-crr-investor-brief.pdf) · [Overview](caiso-crr-investor-overview.md)
 
+## Provisional estimates · October–November 2026
+
+| Delivery | Status | Original estimate | Reconciled P&L | Revision |
+|---|---|---:|---:|---:|
+| October 2026 | **PROVISIONAL** | $131,766.63 | — | — |
+| November 2026 | **PROVISIONAL** | −$166,476.93 | — | — |
+
+These hypothetical estimates can change. Provisional months are excluded from the ledger, totals, Sharpe and drawdown. Reconciled P&L is a simulation using published inputs. No live trades occurred.
+
+The December 15 estimates used proxy deductions. Reconciliation applies the monthly market-wide deduction calculated from published CAISO payments. Individual accounts may differ. [Monthly reconciliation CSV](../../data/core/provisional.csv)
+
 **Net $9,245,355    |    Sharpe 3.756    |    Daily drawdown $-262,255**
 
 ![Performance](assets/performance.svg)

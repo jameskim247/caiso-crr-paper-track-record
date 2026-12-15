@@ -80,6 +80,48 @@ def check_period(a, r):
             require(abs(float(r['sharpe'])-ratio) <= 0.00050001, 'Wrong Sharpe '+label)
 
 
+def autumn_report(ledger, prefix=''):
+    """Only complete ledger months can replace the dated estimates. Integer microdollars."""
+    import calendar
+    from decimal import Decimal
+    estimates = {10: 131766630375, 11: -166476933142}
+    fmt = lambda n: format(Decimal(n) / 1000000, '.6f')
+    money = lambda n: ('−' if n < 0 else '') + '$' + format(abs(Decimal(n)) / 1000000, ',.2f')
+    lines = ['delivery_month,status,estimate_as_of,original_estimate_usd,reconciled_simulation_usd,revision_usd']
+    table = ['| Delivery | Status | Original estimate | Reconciled P&L | Revision |',
+             '|---|---|---:|---:|---:|']
+    pending = False
+    for month, original in estimates.items():
+        key = date(2026, month, 1)
+        dates = [key.replace(day=i+1) for i in range(calendar.monthrange(2026, month)[1])]
+        daily = [ledger[d] for d in dates if d in ledger]
+        if daily and (len(daily) != len(dates) or pending):
+            raise ValueError('Incomplete or out-of-order autumn ledger')
+        pending = not daily
+        status = 'PROVISIONAL' if pending else 'RECONCILED'
+        amounts = [original, None, None] if pending else [original, sum(daily), sum(daily)-original]
+        lines.append(','.join([str(key)[:7], status, '2026-12-15'] + [fmt(x) if x is not None else '' for x in amounts]))
+        table.append('| ' + ' | '.join([key.strftime('%B %Y'), '**'+status+'**'] + [money(x) if x is not None else '—' for x in amounts]) + ' |')
+    title = 'Provisional estimates' if pending else 'Reconciled estimates'
+    note = ('These hypothetical estimates can change. Provisional months are excluded from the ledger, totals, Sharpe and drawdown. ' if pending else 'Both months are included in the ledger and performance figures. ')
+    note += 'Reconciled P&L is a simulation using published inputs. No live trades occurred.'
+    text = '## ' + title + ' · October–November 2026\n\n' + '\n'.join(table)
+    text += '\n\n' + note + '\n\nThe December 15 estimates used proxy deductions. Reconciliation applies the monthly market-wide deduction calculated from published CAISO payments. Individual accounts may differ. [Monthly reconciliation CSV](' + prefix + 'data/core/provisional.csv)'
+    return ('\n'.join(lines)+'\n').encode(), text
+
+
+def annotate(root):
+    ledger = {date.fromisoformat(r['date']):units(r['pnl']) for r in rows(root,'daily')}
+    for name, prefix in [('README.md',''), ('data/docs/caiso-crr-investor-overview.md','../../')]:
+        data, notice = autumn_report(ledger, prefix)
+        page = root/name
+        before, marker, after = page.read_text(encoding='utf8').partition('**Net ')
+        require(marker and '## Provisional estimates' not in before and '## Reconciled estimates' not in before, 'Expected fresh report')
+        page.write_bytes((before+notice+'\n\n'+marker+after).encode())
+    (root/'data/core/provisional.csv').write_bytes(data)
+    files = [root/'README.md'] + sorted(p for p in (root/'data').rglob('*') if p.is_file())
+    (root/'proof/records.sha256').write_bytes(''.join(hashlib.sha256(p.read_bytes()).hexdigest()+'  '+p.relative_to(root).as_posix()+'\n' for p in files).encode())
+
 def check(root, start, end):
     root = root.resolve()
     require(start.day == 1 and (end+timedelta(days=1)).day == 1 and end >= start,
@@ -116,6 +158,9 @@ def check(root, start, end):
                 and units(r['worst_month_pnl']) == total(worst)
                 and units(r['max_pnl_drawdown']) == drawdown(g), f'Annual risk {day.year}')
     expected = {'README.md'} | {p.relative_to(root).as_posix() for p in (root/'data').rglob('*') if p.is_file()}
+    for name, prefix in [('README.md',''), ('data/docs/caiso-crr-investor-overview.md','../../')]:
+        data, notice = autumn_report(dict(a), prefix)
+        require((root/'data/core/provisional.csv').read_bytes()==data and notice in (root/name).read_text(encoding='utf8'), 'Reconciliation mismatch')
     seen = set()
     for line in (root/'proof/records.sha256').read_text(encoding='utf-8').splitlines():
         checksum, name = line.split('  ', 1)
