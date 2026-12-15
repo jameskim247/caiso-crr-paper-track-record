@@ -130,9 +130,9 @@ def check(root, start, end):
 
 if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument('checkout', type=Path)
+    cli.add_argument('checkout', type=Path, nargs='?', default=Path(__file__).resolve().parents[1])
     cli.add_argument('--start', type=date.fromisoformat, default=date(2023, 1, 1))
-    cli.add_argument('--end', type=date.fromisoformat, required=True)
+    cli.add_argument('--end', type=date.fromisoformat, default=date(2026, 9, 30))
     opts = cli.parse_args()
     try:
         check(opts.checkout, opts.start, opts.end)
