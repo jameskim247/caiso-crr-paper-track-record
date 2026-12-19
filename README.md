@@ -4,6 +4,8 @@ January 2023 through November 2026  /  Hypothetical results in USD
 
 [Investor brief](data/docs/currentiq-caiso-crr-investor-brief.pdf) · [Overview](data/docs/caiso-crr-investor-overview.md)
 
+> **Under revision (December 19, 2026).** A review of the auction assumptions behind these hypothetical results found that they are highly sensitive to how competing bids are modeled. Alternative reconstructions produce materially different results, including losses. The figures below should not be relied on as representative of expected performance. They will be replaced when the review is complete.
+
 ## Provisional estimates · October–November 2026
 
 | Delivery | Status | Original estimate | Reconciled P&L | Revision |
