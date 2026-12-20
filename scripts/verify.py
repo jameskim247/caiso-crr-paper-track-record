@@ -82,7 +82,7 @@ def check_period(a, r):
 
 
 AUTUMN = ('2026-10','2026-11')
-ESTIMATE_HASHES = {'2026-10': '9049c286275d58fd2e0ad1ef6316ec631f6ee988f936635ce39154a2dd152c1e', '2026-11': '8d36fea882e8285a6d5a08c599e7cb88483f60a6eeeeeae1dcd68fd0a860f6fa'}
+ESTIMATE_HASHES = {'2026-10': 'e4fdd5ed67ac517c93b7f1de6d51195fff7099dbb78a3473bddf7e4e64e48e53', '2026-11': 'a32ea2b7f87684c736bea64822d4e8af9e97970c43a96dcdce64c0d905e97a74'}
 
 def pending_months(root):
     with (root/'data/core/provisional.csv').open() as stream:
@@ -131,7 +131,7 @@ def autumn_report(ledger, prefix=''):
     """Only complete ledger months can replace the dated estimates. Integer microdollars."""
     import calendar
     from decimal import Decimal
-    estimates = {10: 131766630375, 11: -166476933142}
+    estimates = {10: 131881957187, 11: -166647662322}
     fmt = lambda n: format(Decimal(n) / 1000000, '.6f')
     money = lambda n: ('−' if n < 0 else '') + '$' + format(abs(Decimal(n)) / 1000000, ',.2f')
     lines = ['delivery_month,status,estimate_as_of,original_estimate_usd,reconciled_simulation_usd,revision_usd']
@@ -147,13 +147,13 @@ def autumn_report(ledger, prefix=''):
         pending = not daily
         status = 'PROVISIONAL' if pending else 'RECONCILED'
         amounts = [original, None, None] if pending else [original, sum(daily), sum(daily)-original]
-        lines.append(','.join([str(key)[:7], status, '2026-12-15'] + [fmt(x) if x is not None else '' for x in amounts]))
+        lines.append(','.join([str(key)[:7], status, '2026-12-20'] + [fmt(x) if x is not None else '' for x in amounts]))
         table.append('| ' + ' | '.join([key.strftime('%B %Y'), '**'+status+'**'] + [money(x) if x is not None else '—' for x in amounts]) + ' |')
     title = 'Provisional estimates' if pending else 'Reconciled estimates'
     note = ('These hypothetical estimates can change. The ledger, total P&L, Sharpe and drawdown include provisional months. ' if pending else 'Both months are included in the ledger and performance figures. ')
     note += 'Reconciled P&L is a simulation using published inputs. No live trades occurred.'
     text = '## ' + title + ' · October–November 2026\n\n' + '\n'.join(table)
-    text += '\n\n' + note + '\n\nThe December 15 estimates used proxy deductions. Reconciliation applies the monthly market-wide deduction calculated from published CAISO payments. Individual accounts may differ. [Monthly reconciliation CSV](' + prefix + 'data/core/provisional.csv)'
+    text += '\n\n' + note + '\n\nThe restated estimates used proxy deductions. Reconciliation applies the monthly market-wide deduction calculated from published CAISO payments. Individual accounts may differ. [Monthly reconciliation CSV](' + prefix + 'data/core/provisional.csv)'
     return ('\n'.join(lines)+'\n').encode(), text
 
 
@@ -230,7 +230,7 @@ if __name__ == '__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('checkout', type=Path, nargs='?', default=Path(__file__).resolve().parents[1])
     cli.add_argument('--start', type=date.fromisoformat, default=date(2023, 1, 1))
-    cli.add_argument('--end', type=date.fromisoformat, default=date(2026, 11, 30))
+    cli.add_argument('--end', type=date.fromisoformat, default=date.fromisoformat('2026-11-30'))
     opts = cli.parse_args()
     try:
         check(opts.checkout, opts.start, opts.end)
