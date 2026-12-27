@@ -1,10 +1,11 @@
 name: Checks
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
   verify:
+    name: FTR release
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - run: python3 -B scripts/verify.py . --end "$(tail -1 data/core/summary.csv | cut -d, -f3)"
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: python3 -IB scripts/verify.py

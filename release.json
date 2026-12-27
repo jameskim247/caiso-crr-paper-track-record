@@ -1,0 +1,27 @@
+{
+  "basis": "historical_simulation",
+  "daily": true,
+  "end": "2026-11-30",
+  "files": {
+    ".gitattributes": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+    ".github/workflows/checks.yml": "2ec80145b1eda793f55a9e81cd03a5b9383450fdb2b6ed29109f39bc9cffc5e9",
+    "README.md": "9f8fea39bc68dfa89dcee74a1b0aa610e27d694c43d4f3acd9dd611aba95d34d",
+    "assets/currentiq.png": "a76db173b8e895a6a73d12e6e072ffc90c73e9a17caadd01307e4b4ea91b3825",
+    "assets/performance.png": "58511cad8b6505d1bdf46380b4895f48f8e01be06e2e54383213b7821484febd",
+    "commitments.csv": "b385da313306b8cbb4805e8041b1c12a7d9a1d7c80ed6344240233dd894ed070",
+    "data/README.md": "d3168ca48f182d9f09f470df5cbfde3b7d0c6a93af721d0f1811a7a0b5d3cc3b",
+    "data/strategies/core/annual.csv": "111c1751a05c56bf9f9d4e4710ce412306d3a89e5ef8130dcb72c53fd8cced52",
+    "data/strategies/core/capital.csv": "c9879882ee20e8eebec484e098af7d7244dae90760f08abc996804e9e07c3a13",
+    "data/strategies/core/daily.csv": "37d1d8d94c5ba5a8d28f84acac0039f19cd5afca35e1703827d0000f6f8aa413",
+    "data/strategies/core/monthly.csv": "2d5b7e01831e2488fae0d873766d71a6268df119673ec3dd6dca0b5c5e2e6d53",
+    "data/strategies/core/performance.csv": "b2f1167765fe93b04aa2999361cedda979ac2adc426098a63ecc2ce485869156",
+    "data/strategies/core/weekly.csv": "13382a50157ccd86046ec904ad71f5591a930ddcccecc900e5ef371ccdcf0142",
+    "investor-brief.pdf": "f66e36feca8d51382e02366ae86fb0a4cef1782525188d408f9edfb0d4218a5b",
+    "methodology.md": "f944e4ab527cafc9cd7115549fc7e072d017a06464d8636990f492a9690bc7c5",
+    "scripts/verify.py": "9eb0df2c2400551a6a700a9cdaf674a1dcd8c1d719ffd3ad3cbef04f4c704e9f"
+  },
+  "months": 47,
+  "product": "CAISO CRR",
+  "provisional_funding_months": [],
+  "release": "2026.12-r1"
+}

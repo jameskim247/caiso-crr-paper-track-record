@@ -1,40 +1,36 @@
-# CurrentIQ | CAISO CRR Trading
+# CurrentIQ · CAISO CRR Trading
 
-January 2023 through November 2026  /  Hypothetical results in USD
+The strategy trades differences between the auction price and expected congestion, subject to exposure limits.
 
-[Investor brief](data/docs/currentiq-caiso-crr-investor-brief.pdf) · [Overview](data/docs/caiso-crr-investor-overview.md)
+**Simulated results · January 1, 2023 – November 30, 2026 · 47 months**  
+After modeled auction execution and settlement charges. We selected this strategy after reviewing the historical period.
 
-> **Restated December 20, 2026.** The retrospective simulation fills competitive bid segments at published prices. Actual awards are unknown. Results are sensitive to competing bids and network constraints.
+[One-page brief](investor-brief.pdf) · [Records and CSV guide](data/README.md) · [Methodology](methodology.md) · [All markets](https://github.com/jameskim247/currentiq-ftr-trading)
 
-## Provisional estimates · October–November 2026
+## Results
 
-| Delivery | Status | Original estimate | Reconciled P&L | Revision |
-|---|---|---:|---:|---:|
-| October 2026 | **PROVISIONAL** | $131,881.96 | — | — |
-| November 2026 | **PROVISIONAL** | −$166,647.66 | — | — |
+| Strategy | P&L / year | Sharpe | ROC | Max drawdown | Worst month | Positive months |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **[Core](data/strategies/core/monthly.csv)** | $1,162,255 | 3.15 | 61.17% | -4.93% | -$42,530 | 40 / 47 |
 
-These hypothetical estimates can change. The ledger, total P&L, Sharpe and drawdown include provisional months. Reconciled P&L is a simulation using published inputs. No live trades occurred.
+P&L, Sharpe and return on capital (ROC) are annualized. The largest month-end drawdown was -$93,628 on $1,900,000 of modeled funding. Intramonth losses can be larger.
 
-The restated estimates used proxy deductions. Reconciliation applies the monthly market-wide deduction calculated from published CAISO payments. Individual accounts may differ. [Monthly reconciliation CSV](data/core/provisional.csv)
+![Cumulative simulated P&L and month-end drawdown](assets/performance.png)
 
-**Net $9,222,927    |    Sharpe 3.515    |    Daily drawdown $-262,376**
+## Trading P&L by year
 
-![Performance](data/docs/assets/performance.svg)
+| Strategy | 2023 | 2024 | 2025 | 2026 to Nov | Total |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Core | $1,305,119 | $1,604,657 | $684,819 | $957,568 | $4,552,164 |
 
-| Year | Through | Net USD | Daily MDD | Sharpe |
-| --- | --- | --- | --- | --- |
-| 2023 | 2023-12-31 | $2,988,973 | $-149,762 | 3.796 |
-| 2024 | 2024-12-31 | $944,793 | $-262,376 | 2.100 |
-| 2025 | 2025-12-31 | $3,324,035 | $-137,780 | 4.981 |
-| 2026 | 2026-11-30 | $1,965,127 | $-175,336 | 3.713 |
-| Total | 2026-11-30 | $9,222,927 | $-262,376 | 3.515 |
+Each year shows the actual period covered. The 2026 column is a partial year.
 
-Month-end maximum drawdown was $-196,356. The table measures daily peak-to-trough losses within each period. Sharpe uses monthly net results, sample volatility and a zero reference rate, annualized by the square root of 12.
+[Monthly](data/strategies/core/monthly.csv) · [Annual](data/strategies/core/annual.csv) · [Capital](data/strategies/core/capital.csv) · [Daily](data/strategies/core/daily.csv) · [Weekly](data/strategies/core/weekly.csv)
 
-This hypothetical replay uses published auction prices and estimated awards. It assumes no price impact or financing expense. Executable volume at this size is unverified. Results include bid and holding fees and estimated market-wide settlement deductions. Fixed overhead is excluded.
+## Risks and coverage
 
-Auction economics accrue over delivery hours. Daily results do not represent cash movements. The simulation withheld November 2024 bids because timely endpoint eligibility could not be established. All displayed periods enter the statistics.
+The model estimates partial awards and changes in clearing prices. Historical replays cannot establish the incremental volume available at those prices.
 
-History through November 2026 uses three times base MW. December is a reconstruction when included. January 2027 has a separate pre-existing decision. Later public-data candidates differ from the historical model. No live trades.
+Historical simulations cannot establish executable volume or future returns. Only independently verified observations from this same strategy may extend the record. No prospective results are included.
 
-[Daily ledger](data/core/daily.csv) · [Monthly](data/core/monthly.csv) · [Annual](data/core/summary.csv) · [Risk](data/risk/stress.csv) · [Checksums](proof/records.sha256)
+[Contact CurrentIQ](mailto:info@currentiq.app) · [CurrentIQ](https://currentiq.app/)
