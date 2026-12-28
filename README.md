@@ -7,6 +7,10 @@ After modeled auction execution and settlement charges. We selected this strateg
 
 [One-page brief](investor-brief.pdf) · [Records and CSV guide](data/README.md) · [Methodology](methodology.md) · [All markets](https://github.com/jameskim247/currentiq-ftr-trading)
 
+**Record change · December 27, 2026.** This simulation replaces the [previous report](https://github.com/jameskim247/caiso-crr-paper-track-record/tree/caba799a534574e9797381cc437544636e33c6b5). Its results stand alone. Earlier figures and paper decisions are excluded.
+
+The [superseded January 2027 receipt](proof/receipts/195c5bd971b7120a9d135bebc2839015e695b24828091855566e472d3e297840.tsr) timestamps the previous paper decision on December 18, 2026 at 18:02:02 UTC. It verifies the timing of a digest. It does not establish an award, profit or loss for this version.
+
 ## Results
 
 | Strategy | P&L / year | Sharpe | ROC | Max drawdown | Worst month | Positive months |
